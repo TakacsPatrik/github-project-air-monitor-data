@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Air monitoring project</title>
-  <meta name="description" content="Google Colab-szerű, cellákra bontott egyoldalas HTML sablon." />
+  <title>Air Monitor Data Integration & Reporting</title>
+  <meta name="description" content="Automated indoor air quality data ingestion, aggregation, and reporting project page" />
   <style>
     :root{
       --bg: #0b0f17;
@@ -27,9 +27,6 @@
     .top{width:min(1100px,94vw);margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 0}
     .dot{width:10px;height:10px;border-radius:999px;background:var(--accent)}
     .title{font-weight:700;color:var(--text)}
-    .actions{margin-left:auto;display:flex;gap:10px}
-    .btn{border:1px solid rgba(148,163,184,.25);padding:8px 12px;border-radius:10px;background:var(--paper-light);color:var(--text);text-decoration:none}
-    .btn:hover{background:var(--paper-lighter)}
 
     .container{width:min(1100px,94vw);margin:24px auto}
     .notebook{display:grid;gap:18px}
@@ -40,31 +37,31 @@
       border:1px solid rgba(148,163,184,.25);
       border-radius:var(--radius);
       box-shadow:var(--shadow);
-      overflow:hidden; /* biztosítja a mindkét oldali lekerekítést */
+      overflow:hidden;
     }
     .gutter{
       border-right:1px solid rgba(148,163,184,.15);
       background:var(--paper-light);
       padding:16px 12px;
-      display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between
+      display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:10px;
     }
     .prompt{font-family:var(--mono);font-size:13px;color:var(--muted)}
-    .label{font-size:12px;color:var(--muted);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px;background:var(--paper-lighter)}
-    .content{padding:20px}
+    .label{font-size:12px;color:var(--muted);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px;background:var(--paper-lighter);text-align:center;width:100%;}
+    .content{padding:20px 24px}
 
-    .content h1{font-size:26px;margin:0 0 10px;color:var(--text)}
-    .content h2{font-size:22px;margin:22px 0 8px;color:var(--text)}
-    .content h3{font-size:18px;margin:18px 0 6px;color:var(--text)}
-    .content p{margin:0 0 10px;line-height:1.6;color:var(--text)}
-    .content ul{margin:0 0 10px 1.2rem}
-    .content code{font-family:var(--mono);background:var(--paper-light);border:1px solid rgba(148,163,184,.25);padding:.1rem .35rem;border-radius:6px;color:var(--accent)}
+    .content h1{font-size:26px;margin:0 0 16px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:10px;}
+    .content h2{font-size:20px;margin:24px 0 10px;color:var(--accent)}
+    .content p{margin:0 0 14px;line-height:1.7;color:var(--text);text-align:justify;}
+    .content ul{margin:0 0 14px 1.5rem;line-height:1.7;text-align:justify;}
+    .content li{margin-bottom:8px;}
+    .content code{font-family:var(--mono);background:var(--paper-light);border:1px solid rgba(148,163,184,.25);padding:.15rem .4rem;border-radius:6px;color:var(--accent);font-size:0.9em;}
 
     figure{margin:0}
-    .imgwrap{display:block;overflow:hidden;border-radius:12px;border:1px solid rgba(148,163,184,.25)}
-    .imgwrap img{display:block;width:100%;height:auto}
-    figcaption{margin-top:8px;color:var(--muted);font-size:14px}
+    .imgwrap{display:block;overflow:hidden;border-radius:8px;border:1px solid rgba(148,163,184,.25)}
+    .imgwrap img, .imgwrap video{display:block;width:100%;height:auto}
+    figcaption{margin-top:10px;color:var(--muted);font-size:14px;text-align:center;font-style:italic;}
 
-    @media (max-width:860px){ .cell{grid-template-columns:72px 1fr} }
+    @media (max-width:860px){ .cell{grid-template-columns:72px 1fr} .content{padding:16px} }
   </style>
 </head>
 <body>
@@ -72,113 +69,135 @@
     <div class="top">
       <span class="dot" aria-hidden="true"></span>
       <div class="title">Air Monitor Data Integration & Reporting</div>
-      <div class="actions">
-        <!-- <a class="btn" href="#top">Ugrás a tetejére</a> -->
-        <!-- <a class="btn" href="#beillesztesi-utmutato">Beillesztési útmutató</a> -->
-      </div>
     </div>
   </header>
 
   <main class="container">
     <div class="notebook">
-      <a id="top"></a>
 
-      <!-- ======= SZÖVEGES és KÉP CELLÁK – a Word dokumentum sorrendjében töltsd ki ======= -->
-
-      <!-- CELL 1: CÍM/ABSZTRAKT (Word: első oldal) -->
       <section class="cell">
         <div class="gutter">
           <div class="prompt">In [1]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h1 id="attekintes">Overview - Problem Statement</h1>
-          <p style="text-align: justify;"><em>The Qingping Air Monitor 2 is a compact, Wi-Fi-enabled air quality monitoring device that tracks indoor conditions in real time. It measures PM2.5 and PM10 particle concentrations, CO₂ levels, TVOC, as well as temperature, humidity, and noise levels. The device stores the collected data in its own online database, which can be accessed programmatically via an API, making it easy to integrate into enterprise environments and enabling automation and remote data management.</em></p>
-          <p style="text-align: justify;"><em>In this project, a total of 10 air quality monitors continuously collect indoor environmental data, which is stored on the manufacturer’s server. However, the platform only keeps historical data for up to one month, which creates a limitation for long-term analysis. Therefore, it is necessary to regularly extract and store this data locally to ensure long-term availability. In addition, proper evaluation and reporting of the collected data must be carried out to generate meaningful insights.</em></p>
+          <h1>Problem Statement & Vision</h1>
+
+          <h2>The Hardware: Qingping Air Monitor 2</h2>
+          <p>The <code>Qingping Air Monitor 2</code> is a compact, Wi-Fi-enabled indoor air quality device that tracks environmental conditions in real time. It continuously measures <code>PM2.5</code> and <code>PM10</code> particle concentrations, <code>CO₂</code> levels, <code>TVOC</code>, temperature, humidity, and ambient noise. Because the device uploads measurements to its online database and exposes programmatic <code>API</code> access, it integrates cleanly into enterprise automation and remote monitoring workflows.</p>
+
+          <h2>The Challenge: 30-Day Cloud Retention Limit</h2>
+          <p>In this deployment, a fleet of <strong>10 air quality monitors</strong> continuously collects indoor environmental readings across the facility. However, the manufacturer's cloud platform retains historical records for <strong>only up to one month</strong>, creating a major barrier to long-term trend evaluation and compliance tracking.</p>
+
+          <h2>The Goal: Automated Local Archiving & Reporting</h2>
+          <p>To overcome the retention constraint, the project set out to build an automated daily pipeline that extracts measurements from all devices, stores them locally for permanent availability, aligns multi-device time series, and generates standardized visual reports without manual intervention.</p>
         </div>
       </section>
 
-      <!-- CELL 2: FOLYAMAT / MÓDSZER -->
       <section class="cell">
         <div class="gutter">
           <div class="prompt">In [2]:</div>
           <div class="label">Text</div>
         </div>
         <div class="content">
-          <h2 id="fejlesztes">Development process</h2>
-          <p style="text-align: justify;"><em>First, the program connects to the server via API, then retrieves the previous day’s data from all devices and saves the available measurements in Excel format, creating a separate file for each device within a daily folder.</em></p>
-          <p style="text-align: justify;"><em>After this, a processing script runs that organizes the measurements of the same type from different devices into a single Excel file, with each measurement type placed on a separate worksheet. Processing the time columns is particularly important here: missing measurements are left as empty values, ensuring that every device’s data aligns with the correct timestamps.</em></p>
-          <p style="text-align: justify;"><em>Once this is completed, an evaluation script automatically generates a predefined chart for each worksheet, illustrating the variation of the corresponding measurement type.</em></p>
-          <p style="text-align: justify;"><em>Data recovery is handled by another script, which scans through the folders and, if it detects a missing file for any device, attempts to re-download it from the API. If the download succeeds, the aggregated Excel file is updated together with its corresponding charts.</em></p>
+          <h1>Automated Data Pipeline & Self-Healing Recovery</h1>
+
+          <h2>API Extraction & Daily Storage</h2>
+          <p>Each scheduled run connects to the Qingping server via its <code>API</code>, retrieves the previous day's measurements for all 10 monitors, and exports the raw readings in <code>Excel</code> format—creating an individual file per device organized cleanly inside a dedicated daily folder.</p>
+
+          <h2>Multi-Device Aggregation & Timestamp Alignment</h2>
+          <p>Next, a processing script consolidates measurements of the same type across all devices into a single master Excel workbook, placing each environmental metric on its own dedicated worksheet. Special attention is paid to <strong>timestamp synchronization</strong>: missing readings are preserved as empty cells so every device remains accurately aligned along a unified timeline.</p>
+
+          <h2>Automated Reporting & Fault-Tolerant Recovery</h2>
+          <p>To make the pipeline reliable and immediately actionable in daily operations, two additional modules complete the workflow:</p>
+          <ul>
+            <li><strong>Automated chart generation:</strong> An evaluation script automatically creates predefined comparison charts on each worksheet, visualizing daily trends across all monitored rooms.</li>
+            <li><strong>Self-healing data recovery:</strong> A dedicated recovery script scans historical daily folders for missing device files. Whenever a gap is detected, it automatically re-downloads the missing records from the <code>API</code> and rebuilds both the aggregated workbook and its associated charts.</li>
+          </ul>
         </div>
       </section>
 
-      <!-- CELL 3: KÉP -->
       <section class="cell">
-        <!-- <h2 id="validacio">Steps</h2> -->
+        <div class="gutter">
+          <div class="prompt">Out [1]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="qingping.png" alt="End-to-end air monitor data integration workflow" />
+            </div>
+            <figcaption>Figure 1: End-to-end automated pipeline from Qingping API ingestion to evaluated report storage.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [2]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="temperature_qp.png" alt="Daily Temperature Chart across air monitors" />
+            </div>
+            <figcaption>Figure 2: Automated daily temperature chart comparing measurements across monitored devices.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [3]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="dailyco2_qp.png" alt="Daily CO2 concentration chart across air monitors" />
+            </div>
+            <figcaption>Figure 3: Automated daily CO₂ concentration chart across all monitored locations.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [4]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="dailyco2_qp_2.png" alt="Daily CO2 chart with interactive device selection" />
+            </div>
+            <figcaption>Figure 4: Daily CO₂ chart illustrating focused series selection for individual device inspection.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
         <div class="gutter">
           <div class="prompt">In [3]:</div>
-          <div class="label">Image</div>
+          <div class="label">Text</div>
         </div>
         <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="qingping.png" alt="Steps of the development" />
-            </div>
-            <figcaption style="text-align: center;"><em>Steps</em></figcaption>
-          </figure>
+          <h1>Summary & Key Achievements</h1>
+
+          <h2>Reliable Long-Term Environmental Visibility</h2>
+          <p>By automating extraction, alignment, charting, and gap recovery into a single repeatable workflow, the system eliminates the manufacturer's 30-day data retention barrier and transforms raw sensor logs into decision-ready daily reports.</p>
+
+          <h2>Core Capabilities Delivered</h2>
+          <ul>
+            <li><strong>Fleet-wide API ingestion:</strong> Automated daily data retrieval across all 10 <code>Qingping Air Monitor 2</code> devices.</li>
+            <li><strong>Synchronized multi-sheet reporting:</strong> Timestamp-aligned Excel consolidation separating each air quality metric onto its own worksheet.</li>
+            <li><strong>Instant visual insights:</strong> Pre-formatted charts automatically generated for rapid environmental trend review.</li>
+            <li><strong>Resilient recovery logic:</strong> Automatic detection and re-download of missing device logs with full report regeneration.</li>
+          </ul>
         </div>
       </section>
 
-      <!-- CELL 4: KÉP -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [4]:</div>
-          <div class="label">Image</div>
-        </div>
-        <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="temperature_qp.png" alt="Daily Temperature Chart" />
-            </div>
-            <figcaption style="text-align: center;"><em>Chart Example: Daily Temperature Chart</em></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- CELL 4: KÉP -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [5]:</div>
-          <div class="label">Image</div>
-        </div>
-        <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="dailyco2_qp.png" alt="Daily CO2 Chart" />
-            </div>
-            <figcaption style="text-align: center;"><em>Chart Example: Daily CO2 Chart</em></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- CELL 4: KÉP -->
-      <section class="cell">
-        <div class="gutter">
-          <div class="prompt">In [6]:</div>
-          <div class="label">Image</div>
-        </div>
-        <div class="content">
-          <figure>
-            <div class="imgwrap">
-              <img src="dailyco2_qp_2.png" alt="Daily CO2 Chart" />
-            </div>
-            <figcaption style="text-align: center;"><em>Chart Example: Daily CO2 Chart with selection</em></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      
     </div>
   </main>
 </body>
